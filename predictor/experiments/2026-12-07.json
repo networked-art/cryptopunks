@@ -1,0 +1,351 @@
+{
+  "phase": "monitor",
+  "referenceRevision": "ad3be567d7b193bd19cc5f4ead65e41ad50f7e18",
+  "evaluatorSha256": "49ef3bbb7480b349e19517f4dc7d383da312a260af78f5413a59bf0f420fc657",
+  "replayPipelineSha256": "1845755197f3a226e34e8e379986ddfbf2fe7299c97bf9eb57a6d39c7aed5c76",
+  "featureSha256": "ba10ca21f9a5bf3641d5fac615fcba3530562c34ca79732770ad18c18f846566",
+  "preflightSha256": "1847198c54720dfafb016bb02ba9fa31afb21d3f4d3e91c31b3e02bc7e8800ad",
+  "snapshotSha256": "ae5561b26f86f69aa54f523976549a709fbf70179524bc0d4b54d418decf7a19",
+  "previousSnapshotSha256": "99ad92354fdcfcd7fbdc2e48bc7e190365ea3a1e6416e0af8ba65ddda3ef9c03",
+  "previousReportSha256": "1a448dd77dc251b4094dacf5e4cfb289463b04b629a81eca057c34c673197cae",
+  "cutoff": "2026-12-07T09:38:24+00:00",
+  "previousCycleCutoff": "2026-12-02T09:22:52+00:00",
+  "production": {
+    "revision": "c9c1a86b0c74c7da9908cd9ae2bf56ec5f48bf5c",
+    "packageVersion": "0.1.2",
+    "pipelineSha256": "1845755197f3a226e34e8e379986ddfbf2fe7299c97bf9eb57a6d39c7aed5c76",
+    "scheduleHourUtc": "3",
+    "databaseTime": "2026-12-07 09:38:15.450101+00:00",
+    "newestIndexedEvent": 1796633087,
+    "activeRun": {
+      "run_id": "20261207T030000Z-5b12214c",
+      "model_version": "punks-24h-v0.1.2",
+      "data_cutoff": "2026-12-07 03:00:00+00:00",
+      "training_finished_at": "2026-12-07 03:01:35+00:00",
+      "promotion": {
+        "reason": "daily refresh: beats the median baseline",
+        "promote": true,
+        "modelWape": 0.12172950653656228,
+        "incumbentWape": 0.11628537245776957,
+        "modelMedianApe": 0.06369851499219886,
+        "baselineMedianApe": 0.15,
+        "incumbentMedianApe": 0.060863576816327716,
+        "hasReservationSignal": true
+      }
+    },
+    "rows": [
+      {
+        "standard": "v1",
+        "rows": 10000,
+        "distinct_punks": 10000,
+        "min_id": 0,
+        "max_id": 9999,
+        "invalid": 0
+      },
+      {
+        "standard": "v2",
+        "rows": 10000,
+        "distinct_punks": 10000,
+        "min_id": 0,
+        "max_id": 9999,
+        "invalid": 0
+      }
+    ],
+    "worker": {
+      "Names": "punk-predictor-worker-c9c1a86b0c74c7da9908cd9ae2bf56ec5f48bf5c",
+      "Image": "jwahdatehagh/punk-predictor:c9c1a86b0c74c7da9908cd9ae2bf56ec5f48bf5c",
+      "Status": "Up 13 days"
+    },
+    "sourceMatchesDeployedGit": true,
+    "workerRunning": true,
+    "restartCount": 0,
+    "indexerStatus": {
+      "ready": true,
+      "observedAt": "2026-12-07T09:38:17.698088+00:00",
+      "chains": {
+        "mainnet": {
+          "id": 1,
+          "block": {
+            "number": 26577489,
+            "timestamp": 1796636291
+          }
+        }
+      },
+      "headAgeSeconds": 6.698087930679321
+    },
+    "publicModelHosts": [
+      {
+        "host": "https://indexer.punksmarket.app",
+        "status": 200,
+        "runId": "20261207T030000Z-5b12214c",
+        "version": "punks-24h-v0.1.2"
+      },
+      {
+        "host": "https://indexer.punks.auction",
+        "status": 200,
+        "runId": "20261207T030000Z-5b12214c",
+        "version": "punks-24h-v0.1.2"
+      }
+    ],
+    "registryAuthenticated": true,
+    "dockerVersion": "29.5.2",
+    "kamalVersion": "2.12.0",
+    "gitPushPermission": true,
+    "passed": true
+  },
+  "newPriceOutcomes": {
+    "v2": {
+      "indexedSales": 20,
+      "unscoredSales": 0,
+      "servedPredictions": {
+        "n": 20,
+        "distinctPunks": 15,
+        "medianAPE": 0.07791038771973233,
+        "valueWeightedError": 0.1094172890356949,
+        "tailCount": 2,
+        "tailMedianAPE": 0.18534156992301926,
+        "intervalCoverage": 0.8,
+        "coverageWilson95": [
+          0.5839782779742401,
+          0.9193436467288
+        ],
+        "medianRelativeIntervalWidth": 0.2579083756097038,
+        "meanRelativeIntervalScore80": 0.47793464968253,
+        "predictionAgeHours": {
+          "min": 0.04611111111111111,
+          "median": 12.025833333333333,
+          "max": 23.139722222222222
+        },
+        "forecastCohorts": {
+          "nearFloor": {
+            "n": 17,
+            "medianAPE": 0.06814701378254202,
+            "valueWeightedError": 0.06894599794856164
+          },
+          "premium": {
+            "n": 3,
+            "medianAPE": 0.1923205692265323,
+            "valueWeightedError": 0.2111997719261488
+          }
+        }
+      }
+    },
+    "v1": {
+      "indexedSales": 0,
+      "unscoredSales": 0,
+      "servedPredictions": {
+        "n": 0
+      }
+    }
+  },
+  "rollingPriceOutcomes": {
+    "v2_5d": {
+      "n": 20,
+      "medianAPE": 0.07791038771973233,
+      "valueWeightedError": 0.1094172890356949,
+      "intervalCoverage": 0.8,
+      "medianRelativeIntervalWidth": 0.2579083756097038
+    },
+    "v2_14d": {
+      "n": 37,
+      "medianAPE": 0.06700000000000005,
+      "valueWeightedError": 0.15142345623514505,
+      "intervalCoverage": 0.8108108108108109,
+      "medianRelativeIntervalWidth": 0.26067720131107264
+    },
+    "v2_90d": {
+      "n": 291,
+      "medianAPE": 0.05862068965517227,
+      "valueWeightedError": 0.11671229693326697,
+      "intervalCoverage": 0.7457044673539519,
+      "medianRelativeIntervalWidth": 0.21958834898866708
+    },
+    "v1_5d": {
+      "n": 0
+    },
+    "v1_14d": {
+      "n": 0
+    },
+    "v1_90d": {
+      "n": 1,
+      "medianAPE": 0.26595744680851063,
+      "valueWeightedError": 0.26595744680851063,
+      "intervalCoverage": 1.0,
+      "medianRelativeIntervalWidth": 0.34953072778101213
+    }
+  },
+  "probability": {
+    "start": "2026-11-02T09:22:52+00:00",
+    "end": "2026-11-07T09:38:24+00:00",
+    "origin": "2026-11-02T09:22:52+00:00",
+    "newWindowDays": 5.010787037037037,
+    "servingModelVersion": "punks-24h-v0.1.2",
+    "candidateExperiments": [],
+    "scope": "Chronological replay at observed listing asks; not live calibration of hypothetical quick-sale asks.",
+    "incumbent": {
+      "n": 36,
+      "meanBrier": 0.1218594586740278,
+      "incoherentRows": 0,
+      "sold24h": {
+        "brier": 0.07713783773849998,
+        "positiveCount": 3,
+        "meanPredicted": 0.15881044444444445,
+        "observedRate": 0.08333333333333333,
+        "ece10": 0.09201166666666667
+      },
+      "sold_7d": {
+        "brier": 0.13168437499080554,
+        "positiveCount": 8,
+        "meanPredicted": 0.32594308333333327,
+        "observedRate": 0.2222222222222222,
+        "ece10": 0.12243691666666663
+      },
+      "sold_30d": {
+        "brier": 0.15675616329277775,
+        "positiveCount": 16,
+        "meanPredicted": 0.5197786111111111,
+        "observedRate": 0.4444444444444444,
+        "ece10": 0.1524892222222222
+      },
+      "askCohorts": {
+        "nearFloor": {
+          "n": 20,
+          "meanBrier": 0.18407908737716666,
+          "positiveCounts": [
+            3,
+            8,
+            15
+          ]
+        },
+        "premium": {
+          "n": 16,
+          "meanBrier": 0.04408492279510417,
+          "positiveCounts": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "rawClassifiers": {
+      "n": 36,
+      "meanBrier": 0.12185946672550256,
+      "incoherentRows": 0,
+      "sold24h": {
+        "brier": 0.07713783148083057,
+        "positiveCount": 3,
+        "meanPredicted": 0.1588104292177703,
+        "observedRate": 0.08333333333333333,
+        "ece10": 0.09201164674215251
+      },
+      "sold_7d": {
+        "brier": 0.1316843795687282,
+        "positiveCount": 8,
+        "meanPredicted": 0.32594300829789313,
+        "observedRate": 0.2222222222222222,
+        "ece10": 0.12243694387413104
+      },
+      "sold_30d": {
+        "brier": 0.15675618912694897,
+        "positiveCount": 16,
+        "meanPredicted": 0.5197786182381496,
+        "observedRate": 0.4444444444444444,
+        "ece10": 0.15248922499131018
+      },
+      "askCohorts": {
+        "nearFloor": {
+          "n": 20,
+          "meanBrier": 0.1840791008930866,
+          "positiveCounts": [
+            3,
+            8,
+            15
+          ]
+        },
+        "premium": {
+          "n": 16,
+          "meanBrier": 0.04408492401602251,
+          "positiveCounts": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "servingMinusRaw": {
+      "candidateMinusIncumbent": -8.051474790046747e-09,
+      "dailyBlockBootstrap95": [
+        -2.87671511602439e-08,
+        1.4606002333382673e-08
+      ]
+    },
+    "trainRowsByHorizon": [
+      117098,
+      117098,
+      117098
+    ],
+    "distinctPunks": 30,
+    "observationDays": 6,
+    "baseRate": {
+      "n": 36,
+      "meanBrier": 0.18139846686777705,
+      "incoherentRows": 0,
+      "sold24h": {
+        "brier": 0.08464795263208374,
+        "positiveCount": 3,
+        "meanPredicted": 0.17421272452404749,
+        "observedRate": 0.08333333333333333,
+        "ece10": 0.09087939119071416
+      },
+      "sold_7d": {
+        "brier": 0.19744271028004384,
+        "positiveCount": 8,
+        "meanPredicted": 0.379076307623924,
+        "observedRate": 0.2222222222222222,
+        "ece10": 0.15685408540170181
+      },
+      "sold_30d": {
+        "brier": 0.26210473769120357,
+        "positiveCount": 16,
+        "meanPredicted": 0.567696857987912,
+        "observedRate": 0.4444444444444444,
+        "ece10": 0.12325241354346761
+      },
+      "askCohorts": {
+        "nearFloor": {
+          "n": 20,
+          "meanBrier": 0.19641949750633522,
+          "positiveCounts": [
+            3,
+            8,
+            15
+          ]
+        },
+        "premium": {
+          "n": 16,
+          "meanBrier": 0.16262217856957936,
+          "positiveCounts": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "v1SalesSinceFix": 0,
+  "candidateExperiments": [],
+  "limitations": [
+    "Publication is approximated by training completion, excluding the first minute; exact activation time is unavailable.",
+    "The newest final period starts after the previous inspected boundary; rolling the old 60-day fold forward would reuse known outcomes.",
+    "Small samples and repeated listings limit inference. Probability replay includes both sales and non-sales with fully elapsed 30-day horizons.",
+    "Existing V1 rolling errors are historical and cannot demonstrate post-fix performance without new V1 sales."
+  ],
+  "decision": {
+    "modelSelectionPerformed": false,
+    "productionDeployment": false,
+    "reason": "Monitoring only. Register a separate candidate experiment before model selection."
+  }
+}
