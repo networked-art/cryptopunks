@@ -125,6 +125,7 @@ export type LotRecord = {
 
 export type AuctionRecord = {
   id: bigint
+  // Only set when the indexer or a lot lookup already supplies it.
   sourceLotId?: bigint
   seller: Address
   latestBidder: Address
@@ -389,19 +390,12 @@ export async function readAuction(
   const core = await readAuctionCore(client, auctionId)
   if (!core) return null
 
-  const [items, sourceLotId] = await Promise.all([
-    client.readContract({
-      ...auctionContract,
-      functionName: 'getAuctionItems',
-      args: [auctionId],
-    }),
-    readSourceLotIdForAuction(client, auctionId),
-  ])
-  return {
-    ...core,
-    sourceLotId: sourceLotId ?? undefined,
-    items: decodeItems(items as never),
-  }
+  const items = await client.readContract({
+    ...auctionContract,
+    functionName: 'getAuctionItems',
+    args: [auctionId],
+  })
+  return { ...core, items: decodeItems(items as never) }
 }
 
 export async function readAuctions(
@@ -443,7 +437,6 @@ export async function readAuctions(
       args: [row.id] as const,
     })),
   })
-  const sourceLotIds = await readAuctionSourceLotIds(client)
 
   return present.map((row, i) => {
     const [seller, latestBidder, latestBidWei, endTimestamp, settled] = row
@@ -451,7 +444,6 @@ export async function readAuctions(
     const itemsRes = itemsResults[i]
     return {
       id: row.id,
-      sourceLotId: sourceLotIds.get(row.id),
       seller,
       latestBidder,
       latestBidWei,
@@ -481,42 +473,6 @@ export async function readAuctionForLot(
   if (auctionId === undefined) return null
   const auction = await readAuction(client, auctionId)
   return auction ? { ...auction, sourceLotId: BigInt(lotId) } : null
-}
-
-async function readSourceLotIdForAuction(
-  client: PublicClient,
-  auctionId: bigint,
-): Promise<bigint | null> {
-  const logs = await client.getLogs({
-    address: PUNKS_AUCTION_ADDRESS,
-    event: AUCTION_INITIALISED,
-    args: { auctionId },
-    fromBlock: PUNKS_AUCTION_START_BLOCK,
-    toBlock: 'latest',
-  })
-  return logs.at(-1)?.args.lotId ?? null
-}
-
-async function readAuctionSourceLotIds(
-  client: PublicClient,
-): Promise<Map<bigint, bigint>> {
-  const logs = await client.getLogs({
-    address: PUNKS_AUCTION_ADDRESS,
-    event: AUCTION_INITIALISED,
-    fromBlock: PUNKS_AUCTION_START_BLOCK,
-    toBlock: 'latest',
-  })
-  return new Map(
-    logs
-      .filter(
-        (
-          log,
-        ): log is typeof log & {
-          args: { auctionId: bigint; lotId: bigint }
-        } => log.args.auctionId !== undefined && log.args.lotId !== undefined,
-      )
-      .map((log) => [log.args.auctionId, log.args.lotId]),
-  )
 }
 
 export async function readOffers(client: PublicClient): Promise<OfferRecord[]> {
