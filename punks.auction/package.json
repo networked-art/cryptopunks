@@ -31,6 +31,7 @@
     "@types/luxon": "^3.4.2",
     "nuxt": "^4.4.2",
     "nuxt-og-image": "^6.5.1",
+    "vue-router": "^5.0.7",
     "vue-tsc": "^3.2.6"
   }
 }

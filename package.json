@@ -20,6 +20,7 @@
   },
   "pnpm": {
     "overrides": {
+      "@internationalized/date": "3.12.2",
       "viem": "2.48.4"
     }
   }
