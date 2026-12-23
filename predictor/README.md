@@ -135,6 +135,16 @@ with the deployed Git revision, so an unmerged local candidate is not mistaken
 for production drift. Registry credentials and tokens are never written to its
 local report. Load the same trusted production environment before running it.
 
+When production SSH credentials are available on Framework, pass `--ssh-via-work`
+to both preflight and snapshot. Commands run on `work` over the existing SSH
+configuration, preserving strict host-key checks on both hops and streaming the
+snapshot directly back. Danger targets, including resolving aliases, always use
+this route. No credentials are copied. For an indexer whose public `/status`
+route is unavailable, preflight accepts `--indexer-status-container NAME` to read
+the same endpoint inside an explicitly selected container. Its report records
+that source; public readiness, model agreement and the freshness limit still
+apply. The current verified container is `ir-punks-app`.
+
 ```sh
 python3 scripts/preflight.py .evaluation/YYYY-MM-DD-preflight.json
 python3 scripts/snapshot.py .evaluation/YYYY-MM-DD.pkl.gz
