@@ -15,6 +15,7 @@ import re
 import shlex
 import subprocess
 from urllib.request import Request, urlopen
+from ssh_transport import ssh_argv
 
 
 REMOTE = '''import os,json,hashlib,psycopg
@@ -64,16 +65,18 @@ def registry_push_access():
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("output", type=Path)
+  parser.add_argument("--ssh-via-work", action="store_true")
+  parser.add_argument("--indexer-status-container", help="Read /status inside this explicitly selected indexer container")
   args = parser.parse_args()
-  ssh = ["ssh", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes", "-oConnectTimeout=10",
-         "root@" + os.environ["DEPLOY_HOST"]]
+  def ssh(remote):
+    return ssh_argv(os.environ["DEPLOY_HOST"], remote, args.ssh_via_work)
   workers = [json.loads(line) for line in command(
-    ssh + ["docker ps --filter name=punk-predictor-worker- --format '{{json .}}'"]
+    ssh("docker ps --filter name=punk-predictor-worker- --format '{{json .}}'")
   ).splitlines()]
   if len(workers) != 1:
     raise RuntimeError("Expected exactly one running predictor worker")
   worker = workers[0]
-  result = subprocess.run(ssh + ["docker exec -i " + shlex.quote(worker["Names"]) + " .venv/bin/python -"],
+  result = subprocess.run(ssh("docker exec -i " + shlex.quote(worker["Names"]) + " .venv/bin/python -"),
     input=REMOTE, capture_output=True, text=True, check=True, timeout=30)
   state = json.loads(result.stdout)
   state["worker"] = {k: worker[k] for k in ["Names", "Image", "Status"]}
@@ -81,11 +84,19 @@ def main():
     raise RuntimeError("Cannot verify source without a full deployed Git revision")
   source = subprocess.check_output(["git", "show", state["revision"] + ":predictor/src/punks_predictor/pipeline.py"])
   state["sourceMatchesDeployedGit"] = hashlib.sha256(source).hexdigest() == state["pipelineSha256"]
-  container, restarts = command(ssh + ["docker inspect --format '{{json .State}} {{.RestartCount}}' " + shlex.quote(worker["Names"])]).rsplit(" ", 1)
+  container, restarts = command(ssh("docker inspect --format '{{json .State}} {{.RestartCount}}' " + shlex.quote(worker["Names"]))).rsplit(" ", 1)
   container = json.loads(container)
   state["workerRunning"] = container["Running"] and not container["Restarting"] and not container["OOMKilled"]
   state["restartCount"] = int(restarts)
-  status_code, body = public("/status")
+  if args.indexer_status_container:
+    js = "fetch('http://127.0.0.1:'+(process.env.PORT||42069)+'/status').then(async r=>console.log(JSON.stringify({status:r.status,body:await r.text()}))).catch(e=>{console.error(e.message);process.exitCode=1})"
+    status = json.loads(command(ssh("docker exec " + shlex.quote(args.indexer_status_container) + " node -e " + shlex.quote(js))))
+    status_code, body = status["status"], status["body"]
+    state["indexerStatusSource"] = {"kind": "container-local-http", "container": args.indexer_status_container}
+  else:
+    status_code, body = public("/status")
+    state["indexerStatusSource"] = {"kind": "public-http"}
+  state["sshViaWork"] = args.ssh_via_work or "work" in ssh("true")
   chains = json.loads(body)
   ready_code, _ = public("/ready")
   observed = datetime.now(timezone.utc)

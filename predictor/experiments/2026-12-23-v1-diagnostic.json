@@ -1,0 +1,27 @@
+{
+  "snapshotSha256": "5653861fc30b7716e2b8b72aa0bf95e4eaa050f6f32e6b8f74587fe3a61e3494",
+  "punkId": 6119,
+  "saleTimestamp": 1797693395,
+  "source": "cryptopunks_v1",
+  "runId": "20261219T030000Z-e37b5f59",
+  "trainingFinishedAt": "2026-12-19 03:01:46+00:00",
+  "actualEth": 5.0,
+  "fairEth": 3.2128755967627862,
+  "p10Eth": 2.8373342107107917,
+  "p90Eth": 3.7924520615551276,
+  "archivedV2FairEth": 33.470089691664214,
+  "fullPrecisionMultiplier": 0.09599244060475161,
+  "marketInputs": {
+    "bidRatio": 0.006,
+    "floorRatio": 0.12598992080633548,
+    "saleCohort": "human",
+    "recentMedianRatio": null,
+    "v1CohortSaleCount": 0,
+    "v2CohortSaleCount": 107
+  },
+  "v1FloorEth": 3.5,
+  "v2FloorEth": 27.78,
+  "v1BidFloorEth": 0.3,
+  "v2BidFloorEth": 50.0,
+  "interpretation": "One new V1 outcome, retained in headline metrics. Sparse cross-market liquidity inputs merit prospective study; no candidate or broad V1 calibration claim is supported."
+}

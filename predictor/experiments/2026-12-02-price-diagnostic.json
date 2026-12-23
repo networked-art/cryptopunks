@@ -1,0 +1,87 @@
+{
+  "snapshotSha256": "99ad92354fdcfcd7fbdc2e48bc7e190365ea3a1e6416e0af8ba65ddda3ef9c03",
+  "outlierPunkId": 4453,
+  "outlierSaleEth": 114.99,
+  "publishedForecastEth": 27.670000000000005,
+  "p10Eth": 25.283362038397808,
+  "p90Eth": 31.8096035276927,
+  "predictionAgeHours": 11.991944444444444,
+  "outlierAPE": 0.7593703800330464,
+  "shareOfTotalAbsoluteEthError": 0.9217510026170863,
+  "headline": {
+    "n": 8,
+    "distinctPunks": 8,
+    "medianAPE": 0.035743558750235285,
+    "valueWeightedError": 0.2930815273572886,
+    "tailCount": 1,
+    "tailMedianAPE": 0.7593703800330464,
+    "intervalCoverage": 0.875,
+    "coverageWilson95": [
+      0.5291051942301386,
+      0.9775830911367038
+    ],
+    "medianRelativeIntervalWidth": 0.25346616119040977,
+    "meanRelativeIntervalScore80": 1.151338775086334,
+    "predictionAgeHours": {
+      "min": 4.339166666666666,
+      "median": 16.074166666666667,
+      "max": 23.5825
+    },
+    "forecastCohorts": {
+      "nearFloor": {
+        "n": 7,
+        "medianAPE": 0.030700241462573444,
+        "valueWeightedError": 0.3245744583350617
+      },
+      "premium": {
+        "n": 1,
+        "medianAPE": 0.05669392991544024,
+        "valueWeightedError": 0.05669392991544024
+      }
+    }
+  },
+  "leaveOneOutSensitivity": {
+    "n": 7,
+    "distinctPunks": 7,
+    "medianAPE": 0.030700241462573444,
+    "valueWeightedError": 0.03559710952601033,
+    "tailCount": 1,
+    "tailMedianAPE": 0.05669392991544024,
+    "intervalCoverage": 1.0,
+    "coverageWilson95": [
+      0.6456611570247934,
+      1.0
+    ],
+    "medianRelativeIntervalWidth": 0.2618739341278778,
+    "meanRelativeIntervalScore80": 0.2743211953400327,
+    "predictionAgeHours": {
+      "min": 4.339166666666666,
+      "median": 17.769166666666667,
+      "max": 23.5825
+    },
+    "forecastCohorts": {
+      "nearFloor": {
+        "n": 6,
+        "medianAPE": 0.025803082403760676,
+        "valueWeightedError": 0.03088799783194115
+      },
+      "premium": {
+        "n": 1,
+        "medianAPE": 0.05669392991544024,
+        "valueWeightedError": 0.05669392991544024
+      }
+    }
+  },
+  "preSalePublicAskEth": 114.99,
+  "preSaleAskTimestamp": "2026-11-23T11:23:47+00:00",
+  "preSaleOwnLastEth": 48.45,
+  "preSaleOwnLastAgeDays": 1183.4980787037036,
+  "preSaleOwnFloorMultiple": 1.0053953102303383,
+  "preSaleConfidence": "high",
+  "currentFairEth": 94.88947779365867,
+  "currentP10Eth": 71.33027767315345,
+  "currentP90Eth": 144.90421290130715,
+  "rawDiagnosticSha256": "19746ea257aefd37ed4e5e4afdd9e87812e7b8f3e8fa2df1c48b98590d0ee8e9",
+  "servingChecksSha256": "35766a92703ef437f9504ef01ab49ed421c1bd95e28682e4c37db390d7ca9c60",
+  "interpretation": "Keep the sale in headline metrics. No data defect, ignored high bid, or model fix is established. Current values include the later sale and are not pre-sale evidence. Ask-aware pricing or confidence is an untested prospective hypothesis."
+}

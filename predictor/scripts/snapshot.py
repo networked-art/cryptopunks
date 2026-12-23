@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+from ssh_transport import ssh_argv
 
 
 REMOTE = r'''
@@ -88,12 +89,13 @@ with gzip.GzipFile(fileobj=sys.stdout.buffer, mode="wb") as stream:
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("output", type=Path)
+  parser.add_argument("--ssh-via-work", action="store_true")
   args = parser.parse_args()
   host = os.environ["DEPLOY_HOST"]
-  ssh = ["ssh", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
-         "-oConnectTimeout=10", f"root@{host}"]
+  def ssh(remote):
+    return ssh_argv(host, remote, args.ssh_via_work)
   result = subprocess.run(
-    ssh + ["docker ps --filter name=punk-predictor-worker- --format '{{.Names}}'"],
+    ssh("docker ps --filter name=punk-predictor-worker- --format '{{.Names}}'"),
     check=True, capture_output=True, text=True, timeout=20,
   )
   names = result.stdout.splitlines()
@@ -105,7 +107,7 @@ def main():
     with temporary.open("wb") as stream:
       os.chmod(temporary, 0o600)
       subprocess.run(
-        ssh + [f"docker exec -i {shlex.quote(names[0])} .venv/bin/python -"],
+        ssh(f"docker exec -i {shlex.quote(names[0])} .venv/bin/python -"),
         input=REMOTE.encode(), stdout=stream, check=True, timeout=240,
       )
     temporary.replace(args.output)
