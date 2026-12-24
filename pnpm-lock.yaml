@@ -6,6 +6,7 @@ settings:
 
 overrides:
   viem: 2.48.4
+  '@spicenet-io/spiceflow-ui@5.0.11>@spicenet-io/spiceflow-core': 0.11.0
 
 importers:
 
@@ -4702,8 +4703,8 @@ packages:
   '@speed-highlight/core@1.2.15':
     resolution: {integrity: sha512-BMq1K3DsElxDWawkX6eLg9+CKJrTVGCBAWVuHXVUV2u0s2711qiChLSId6ikYPfxhdYocLNt3wWwSvDiTvFabw==}
 
-  '@spicenet-io/spiceflow-core@0.10.4':
-    resolution: {integrity: sha512-oyTOcFvEqfEPEnGsw8GU1Pg+OD6TDavpsoaTN1RZn230Dv973PbZS8BR5D2KEE8lPGcp0j4BKgfIYtII4td+Sg==}
+  '@spicenet-io/spiceflow-core@0.11.0':
+    resolution: {integrity: sha512-IZlw2tN4lPE1M6V3p63uYLoZwZI7FD3cUOFED1d8dSCJk7zU5JT9ay5Pu7TB8WCKrbCVBijCsFT/OGMlneRDyg==}
     peerDependencies:
       viem: 2.48.4
 
@@ -17858,13 +17859,13 @@ snapshots:
 
   '@speed-highlight/core@1.2.15': {}
 
-  '@spicenet-io/spiceflow-core@0.10.4(viem@2.48.4(typescript@5.8.3)(zod@3.25.76))':
+  '@spicenet-io/spiceflow-core@0.11.0(viem@2.48.4(typescript@5.8.3)(zod@3.25.76))':
     dependencies:
       viem: 2.48.4(typescript@5.8.3)(zod@3.25.76)
 
   '@spicenet-io/spiceflow-ui@5.0.11(792c0f3c4b618fc9c5ca174c6bd8eb79)':
     dependencies:
-      '@spicenet-io/spiceflow-core': 0.10.4(viem@2.48.4(typescript@5.8.3)(zod@3.25.76))
+      '@spicenet-io/spiceflow-core': 0.11.0(viem@2.48.4(typescript@5.8.3)(zod@3.25.76))
       '@swapper-finance/deposit-sdk': 0.3.2
       '@tanstack/react-query': 5.95.2(react@19.2.6)
       react: 19.2.6
