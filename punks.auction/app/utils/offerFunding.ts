@@ -141,22 +141,31 @@ export function offerRequest(
   preflight?: () => Promise<void>,
 ) {
   let sent: Promise<Hash> | undefined
-  return async () => {
-    if (sent) return sent
-    await preflight?.()
-    sent ??= send().catch((cause) => {
-      const seen = new Set()
-      for (let error = cause; error && !seen.has(error); error = error.cause) {
+  async function request() {
+    try {
+      await preflight?.()
+    } catch (cause) {
+      sent = undefined
+      throw cause
+    }
+
+    try {
+      return await send()
+    } catch (cause) {
+      const seen = new Set<object>()
+      let error = cause
+      while (error && typeof error === 'object' && !seen.has(error)) {
         seen.add(error)
-        if (error.code === 4001) {
+        if ('code' in error && error.code === 4001) {
           sent = undefined
           throw cause
         }
+        error = 'cause' in error ? error.cause : null
       }
       throw new Error(
         'Offer status unknown. Check your wallet activity before trying again.',
       )
-    })
-    return sent
+    }
   }
+  return () => (sent ??= Promise.resolve().then(request))
 }

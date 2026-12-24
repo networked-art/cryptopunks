@@ -196,3 +196,25 @@ test('preflight can recover without retrying balance checks after a confirmed se
   assert.equal(await send(), hash)
   assert.equal(checks, 2)
 })
+
+test('a second click during preflight cannot reopen a rejected wallet prompt', async () => {
+  let checks = 0
+  let attempts = 0
+  const send = offerRequest(
+    async () => {
+      attempts++
+      throw { code: 4001 }
+    },
+    async () => {
+      checks++
+    },
+  )
+  const first = send()
+  const second = send()
+  assert.equal(first, second)
+  await assert.rejects(first, { code: 4001 })
+  assert.equal(checks, 1)
+  assert.equal(attempts, 1)
+  await assert.rejects(send(), { code: 4001 })
+  assert.equal(attempts, 2)
+})
