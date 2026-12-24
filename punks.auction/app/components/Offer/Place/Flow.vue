@@ -146,6 +146,7 @@ import { getPublicClient } from '@wagmi/core'
 import { useConfig, useConnection } from '@wagmi/vue'
 import {
   offerCost,
+  offerRequest,
   placedOfferId,
   type Funding,
   type Offer,
@@ -470,28 +471,22 @@ async function actPlace(fund = false) {
     },
     action: { confirm: 'Place offer' },
   }
-  let sent: Promise<Hash> | undefined
-  transactionDialogRef.value?.initializeRequest(async () => {
-    if (sent) return sent
-    if (funded.value) {
-      const client = reader.value
-      if (!client || chainId.value !== 1)
-        throw new Error('Switch back to Ethereum.')
-      const cost = await offerCost(client, offer)
-      if (cost.balance < wei + cost.fee)
-        throw new Error('Check your ETH balance including gas.')
-    }
-    if (address.value !== bidder || pendingOffer !== offer)
-      throw new Error('Reconnect the bidding wallet.')
-    // A receipt retry should only wait on the original wallet request.
-    sent ??= execute(plan, bidder, funded.value ? 1 : undefined).catch(
-      (cause) => {
-        sent = undefined
-        throw cause
-      },
-    )
-    return sent
-  })
+  const request = offerRequest(
+    () => execute(plan, bidder, funded.value ? 1 : undefined),
+    async () => {
+      if (funded.value) {
+        const client = reader.value
+        if (!client || chainId.value !== 1)
+          throw new Error('Switch back to Ethereum.')
+        const cost = await offerCost(client, offer)
+        if (cost.balance < wei + cost.fee)
+          throw new Error('Check your ETH balance including gas.')
+      }
+      if (address.value !== bidder || pendingOffer !== offer)
+        throw new Error('Reconnect the bidding wallet.')
+    },
+  )
+  transactionDialogRef.value?.initializeRequest(request)
 }
 
 function onComplete(receipt: TransactionReceipt) {

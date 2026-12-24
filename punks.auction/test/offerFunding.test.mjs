@@ -11,6 +11,7 @@ import {
   canFund,
   fundingAction,
   offerCost,
+  offerRequest,
   placedOfferId,
   verifyDelivery,
 } from '../app/utils/offerFunding.ts'
@@ -138,4 +139,60 @@ test('only a successful auction event for this sender and value creates an offer
     placedOfferId({ ...receipt, logs: [{ ...log, address: bidder }] }, offer),
     null,
   )
+})
+
+test('accepting an existing offer never counts as placing a new one', () => {
+  const accepted = {
+    address: auction,
+    topics: encodeEventTopics({
+      abi: punksAuctionAbi,
+      eventName: 'OfferAccepted',
+      args: { offerId: 91n, punkId: 17n, seller: auction },
+    }),
+    data: encodeAbiParameters(
+      [{ type: 'address' }, { type: 'uint256' }],
+      [bidder, amount],
+    ),
+  }
+  assert.equal(
+    placedOfferId({ status: 'success', logs: [accepted] }, offer),
+    null,
+  )
+})
+
+test('double click and receipt retry reuse the same offer transaction', async () => {
+  let count = 0
+  const send = offerRequest(async () => {
+    count++
+    return hash
+  })
+  await Promise.all([send(), send()])
+  assert.equal(await send(), hash)
+  assert.equal(count, 1)
+})
+
+test('a rejected prompt is retryable but an uncertain submission cannot be repeated', async () => {
+  let count = 0
+  const send = offerRequest(async () => {
+    if (++count === 1) throw { cause: { code: 4001 } }
+    throw new Error('timeout')
+  })
+  await assert.rejects(send(), { cause: { code: 4001 } })
+  await assert.rejects(send(), /status unknown/)
+  await assert.rejects(send(), /status unknown/)
+  assert.equal(count, 2)
+})
+
+test('preflight can recover without retrying balance checks after a confirmed send', async () => {
+  let checks = 0
+  const send = offerRequest(
+    async () => hash,
+    async () => {
+      if (++checks === 1) throw new Error('Wrong chain')
+    },
+  )
+  await assert.rejects(send(), /Wrong chain/)
+  assert.equal(await send(), hash)
+  assert.equal(await send(), hash)
+  assert.equal(checks, 2)
 })

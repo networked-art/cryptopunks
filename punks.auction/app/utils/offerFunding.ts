@@ -9,6 +9,7 @@ import {
   maxUint256,
   zeroAddress,
   type Address,
+  type Hash,
   type PublicClient,
   type TransactionReceipt,
 } from 'viem'
@@ -110,13 +111,17 @@ export function placedOfferId(
   for (const log of receipt.logs) {
     if (!isAddressEqual(log.address, plan.request.address)) continue
     try {
-      const { args } = decodeEventLog({
+      const decoded = decodeEventLog({
         abi: punksAuctionAbi,
-        eventName: 'OfferPlaced',
         data: log.data,
         topics: log.topics,
       })
+      if (decoded.eventName !== 'OfferPlaced') continue
+      const slots = plan.request.args?.[1]
+      const { args } = decoded
       if (
+        Array.isArray(slots) &&
+        args.slotCount === slots.length &&
         isAddressEqual(args.offerer, bidder) &&
         args.amountWei === amount &&
         args.offerId > 0n
@@ -127,4 +132,31 @@ export function placedOfferId(
     }
   }
   return null
+}
+
+// The dialog retries both wallet requests and receipt lookups. Only a
+// definite user rejection can safely open a new wallet prompt here.
+export function offerRequest(
+  send: () => Promise<Hash>,
+  preflight?: () => Promise<void>,
+) {
+  let sent: Promise<Hash> | undefined
+  return async () => {
+    if (sent) return sent
+    await preflight?.()
+    sent ??= send().catch((cause) => {
+      const seen = new Set()
+      for (let error = cause; error && !seen.has(error); error = error.cause) {
+        seen.add(error)
+        if (error.code === 4001) {
+          sent = undefined
+          throw cause
+        }
+      }
+      throw new Error(
+        'Offer status unknown. Check your wallet activity before trying again.',
+      )
+    })
+    return sent
+  }
 }
