@@ -2,6 +2,7 @@
   <ClientOnly>
     <div class="place-flow">
       <OfferPlaceIntentControls
+        :inert="!!funding || checking"
         v-model:quantity-mode="quantityMode"
         v-model:slot-count="slotCount"
         :min-slots="PLACE_OFFER_MIN_MULTI_SLOTS"
@@ -9,7 +10,17 @@
         @restart="resetIntentDraft"
       />
 
+      <LazyOfferPlaceFunding
+        v-if="funding && reader"
+        :funding="funding"
+        :client="reader"
+        @back="funding = null"
+        @funded="onFunded"
+      />
+
       <OfferPlaceActionCard
+        v-show="!funding"
+        :inert="checking"
         :title="cardState.title"
         :primary-label="cardState.primaryLabel"
         :primary-disabled="cardState.primaryDisabled"
@@ -57,6 +68,14 @@
           v-if="showAmountAction"
           #primary
         >
+          <Button
+            v-if="address && !isDev"
+            class="secondary"
+            :disabled="cardState.primaryDisabled || checking"
+            @click="actPlace(true)"
+          >
+            {{ checking ? 'Checking…' : 'Fund with Spice Flow' }}
+          </Button>
           <FormInputGroup class="amount-action">
             <EvmEthInput
               v-model="amountEth"
@@ -83,6 +102,12 @@
           </FormInputGroup>
         </template>
       </OfferPlaceActionCard>
+      <p
+        v-if="notice && !funding"
+        role="status"
+      >
+        {{ notice }}
+      </p>
     </div>
 
     <EvmTransactionFlowDialog
@@ -92,6 +117,7 @@
       keep-open
       skip-confirmation
       @complete="onComplete"
+      @cancel="pendingOffer = null"
     >
       <template #actions="{ step, cancel }">
         <template v-if="step === 'complete'">
@@ -99,7 +125,7 @@
             class="secondary"
             @click="onClickNewOffer(cancel)"
           >
-            New offer
+            {{ lastOfferId === null ? 'Close' : 'New offer' }}
           </Button>
           <Button
             class="primary"
@@ -115,16 +141,17 @@
 </template>
 
 <script setup lang="ts">
+import { type ContractWritePlan } from '@networked-art/punks-sdk'
+import { getPublicClient } from '@wagmi/core'
+import { useConfig, useConnection } from '@wagmi/vue'
 import {
-  punksAuctionAbi,
-  type ContractWritePlan,
-} from '@networked-art/punks-sdk'
-import { useConnection } from '@wagmi/vue'
-import {
-  decodeEventLog,
-  type Hash,
-  type TransactionReceipt,
-} from 'viem'
+  offerCost,
+  offerRequest,
+  placedOfferId,
+  type Funding,
+  type Offer,
+} from '~/utils/offerFunding'
+import { type PublicClient, type Hash, type TransactionReceipt } from 'viem'
 import {
   PLACE_OFFER_DIFFERENT_TARGET_ERROR,
   PLACE_OFFER_MAX_SLOTS,
@@ -157,7 +184,17 @@ const emit = defineEmits<{
 
 const { sdk } = usePunksSdk()
 const { execute } = useWritePlan()
-const { address } = useConnection()
+const { address, chainId } = useConnection()
+const config = useConfig()
+const isDev = import.meta.dev
+const reader = computed(
+  () => getPublicClient(config, { chainId: 1 }) as PublicClient | undefined,
+)
+const checking = ref(false)
+const funding = shallowRef<Funding | null>(null)
+const funded = shallowRef<Offer | null>(null)
+const notice = ref('')
+let pendingOffer: Offer | null = null
 
 const quantityMode = ref<PlaceOfferQuantityMode>('one')
 const actionStep = ref<ActionStep>('target')
@@ -290,7 +327,9 @@ const visibleError = computed(() => {
       return visibleSlotDraftError(targetProgressValidationError.value)
     }
     if (isFinalTargetStep.value && !canUseDraft.value) {
-      return visibleSlotDraftError(draft.value.error ?? slotValidationError.value)
+      return visibleSlotDraftError(
+        draft.value.error ?? slotValidationError.value,
+      )
     }
     return null
   }
@@ -343,7 +382,23 @@ function goBack() {
   }
 }
 
-function actPlace() {
+watch([address, amountWei, draft], () => {
+  funding.value = null
+  notice.value = ''
+})
+
+function onFunded() {
+  const order = funding.value
+  if (!order || order.bidder !== address.value) return
+  funded.value = order
+  funding.value = null
+  notice.value = 'ETH received. Confirm Place offer separately in your wallet.'
+}
+
+async function actPlace(fund = false) {
+  if (!address.value || checking.value || funding.value || pendingOffer) return
+  const bidder = address.value
+  notice.value = ''
   error.value = null
   lastOfferId.value = null
   const wei = amountWei.value
@@ -368,43 +423,93 @@ function actPlace() {
     return
   }
 
+  const offer = { bidder, amount: wei, plan }
+  if (fund) {
+    const client = reader.value
+    if (!client || chainId.value !== 1) {
+      error.value = 'Switch to Ethereum before funding.'
+      return
+    }
+    checking.value = true
+    try {
+      const cost = await offerCost(client, offer)
+      if (
+        address.value !== bidder ||
+        amountWei.value !== wei ||
+        chainId.value !== 1
+      )
+        return
+      if (cost.shortfall === 0n) {
+        notice.value =
+          'Your wallet already covers this offer and the gas reserve.'
+        return
+      }
+      funding.value = { ...offer, ...cost }
+    } catch {
+      error.value =
+        'Could not check the Ethereum balance and offer fee. Try again.'
+    } finally {
+      checking.value = false
+    }
+    return
+  }
+
+  if (funded.value && funded.value.bidder !== bidder) {
+    error.value = 'Reconnect the wallet you funded before placing this offer.'
+    return
+  }
+  pendingOffer = offer
   transactionText.value = {
     title: {
       confirm: 'Place purchase offer',
       waiting: 'Place purchase offer',
+      complete: 'Checking offer',
     },
-    lead: { confirm: plan.description },
+    lead: {
+      confirm: plan.description,
+      complete: 'Checking the auction receipt…',
+    },
     action: { confirm: 'Place offer' },
   }
-  transactionDialogRef.value?.initializeRequest(() => execute(plan))
+  const request = offerRequest(
+    () => execute(plan, bidder, funded.value ? 1 : undefined),
+    async () => {
+      if (funded.value) {
+        const client = reader.value
+        if (!client || chainId.value !== 1)
+          throw new Error('Switch back to Ethereum.')
+        const cost = await offerCost(client, offer)
+        if (cost.balance < wei + cost.fee)
+          throw new Error('Check your ETH balance including gas.')
+      }
+      if (address.value !== bidder || pendingOffer !== offer)
+        throw new Error('Reconnect the bidding wallet.')
+    },
+  )
+  transactionDialogRef.value?.initializeRequest(request)
 }
 
 function onComplete(receipt: TransactionReceipt) {
-  const offerId = offerIdFromReceipt(receipt)
+  const offerId = pendingOffer && placedOfferId(receipt, pendingOffer)
+  pendingOffer = null
+  if (!offerId) {
+    transactionText.value = {
+      title: { complete: 'Offer not verified' },
+      lead: { complete: 'Check the auction receipt before trying again.' },
+    }
+    return
+  }
+  transactionText.value = {
+    title: { complete: 'Offer placed' },
+    lead: { complete: `Purchase offer #${offerId} confirmed.` },
+  }
+  funded.value = null
   lastOfferId.value = offerId
   resetFlow()
   emit('placed', {
     tx: receipt.transactionHash as Hash,
     offerId,
   })
-}
-
-function offerIdFromReceipt(receipt: TransactionReceipt) {
-  for (const log of receipt.logs) {
-    try {
-      const decoded = decodeEventLog({
-        abi: punksAuctionAbi,
-        data: log.data,
-        topics: log.topics,
-      })
-      if (decoded.eventName === 'OfferPlaced') {
-        return (decoded.args as { offerId: bigint }).offerId
-      }
-    } catch {
-      // log is not from PunksAuction
-    }
-  }
-  return null
 }
 
 function onClickNewOffer(cancel: () => void) {
@@ -430,6 +535,7 @@ function resetFlow() {
 }
 
 function resetIntentDraft() {
+  funded.value = null
   actionStep.value = 'target'
   amountEth.value = ''
   amountWei.value = null
@@ -518,10 +624,7 @@ function createSlotDrafts(count: number) {
     PLACE_OFFER_MAX_SLOTS,
     Math.max(1, Math.trunc(count)),
   )
-  return Array.from(
-    { length: nextCount },
-    () => createPlaceOfferSlotDraft(),
-  )
+  return Array.from({ length: nextCount }, () => createPlaceOfferSlotDraft())
 }
 </script>
 
