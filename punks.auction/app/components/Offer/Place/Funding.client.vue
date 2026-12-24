@@ -324,7 +324,10 @@ onMounted(() => {
         network: 'mainnet',
         mode: '7702',
         privy: 'spicenet',
-        rpcOverrides: { 1: new URL('/api/rpc', location.origin).href },
+        rpcOverrides: {
+          1: new URL('/api/rpc', location.origin).href,
+          99901: 'https://rpc.elysium.kinetiq.xyz',
+        },
         children: createElement(Controller),
       }),
     }),
